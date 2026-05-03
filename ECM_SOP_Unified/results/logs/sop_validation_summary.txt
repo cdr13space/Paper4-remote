@@ -1,0 +1,12 @@
+source_samples=45210
+sampled_samples=45210
+stride=1
+tag=
+solver_trace_rows=271260
+voltage_trace_rows=90420
+sequence_path=/home/chendaren/data/Paper4-remote/ECM_SOP_Unified/results/tables/sop_validation_sequence.csv
+solver_trace_path=/home/chendaren/data/Paper4-remote/ECM_SOP_Unified/results/tables/sop_validation_solver_trace.csv
+voltage_trace_path=/home/chendaren/data/Paper4-remote/ECM_SOP_Unified/results/tables/sop_validation_voltage_trace.csv
+default_r0_std_ohm=0.00045629056797974997
+teacher_enabled=False
+sop_smoothing_enabled=True

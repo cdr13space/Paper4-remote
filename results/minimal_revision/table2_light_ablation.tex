@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Light ablation study under low-excitation dual-noise validation.}
+\label{tab:light_ablation}
+\scriptsize
+\begin{tabular}{lllccccc}
+\hline
+Method & Ro correction & PE gate & Ro CI & Ro MAE (mOhm) & Stable ratio (\%) & Ro 95\% coverage (\%) & Median Ro CI width (mOhm)\\
+\hline
+Plain FF-RLS & No & No & No & 0.35 & -- & -- & --\\
+PE gate only & No & Yes & No & 0.05 & 0.14 & -- & --\\
+w/o correction & No & Yes & Yes & 0.05 & 0.14 & 100.00 & 0.78\\
+w/o PE gate & Yes & No & Yes & 0.17 & 2.57 & 37.70 & 0.32\\
+Proposed & Yes & Yes & Yes & 0.05 & 0.14 & 100.00 & 0.78\\
+\hline
+\end{tabular}
+\end{table*}

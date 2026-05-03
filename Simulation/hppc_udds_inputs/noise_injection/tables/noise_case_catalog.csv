@@ -1,0 +1,15 @@
+code,group,description,sigma_u_mv,sigma_i_ma,sigma_u_pos_mv,sigma_u_neg_mv,sigma_i_pos_ma,sigma_i_neg_ma,bias_u_mv,bias_i_ma,voltage_outlier_prob,current_outlier_prob,voltage_outlier_mv,current_outlier_ma,sigma_u2_v2,sigma_i2_a2,voltage_outlier_prob_pct,current_outlier_prob_pct
+BIAS,bias_only,Small static bias,0.0,0.0,0.0,0.0,0.0,0.0,2.0,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+DUAL_ASYM,voltage_current_asymmetric_noise,Asymmetric voltage and current noise together,0.0,0.0,8.0,3.0,18.0,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+DUAL_MID,voltage_current_noise,Voltage and current noise together,5.0,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5e-05,0.0001,0.0,0.0
+I_ASYM,current_asymmetric_noise,Asymmetric current noise,0.0,0.0,0.0,0.0,18.0,6.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+I_HIGH,current_noise_only,High current Gaussian noise,0.0,20.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0004,0.0,0.0
+I_LOW,current_noise_only,Low current Gaussian noise,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1e-06,0.0,0.0
+I_MID,current_noise_only,Mid current Gaussian noise,0.0,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0,0.0
+OUTLIER,outlier_only,Random spikes,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.003,0.003,25.0,50.0,0.0,0.0,0.3,0.3
+STRESS,noise_bias_outlier_stress,"Noise, bias and outlier stress test",10.0,20.0,0.0,0.0,0.0,0.0,2.0,10.0,0.005,0.005,40.0,80.0,0.0001,0.0004,0.5,0.5
+STRESS_ASYM,asymmetric_noise_bias_outlier_stress,Asymmetric noise with bias and outliers,0.0,0.0,10.0,4.0,20.0,8.0,2.0,10.0,0.005,0.005,40.0,80.0,0.0,0.0,0.5,0.5
+U_ASYM,voltage_asymmetric_noise,Asymmetric voltage noise,0.0,0.0,8.0,3.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+U_HIGH,voltage_noise_only,High voltage Gaussian noise,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0001,0.0,0.0,0.0
+U_LOW,voltage_noise_only,Low voltage Gaussian noise,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1e-06,0.0,0.0,0.0
+U_MID,voltage_noise_only,Mid voltage Gaussian noise,5.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.5e-05,0.0,0.0,0.0

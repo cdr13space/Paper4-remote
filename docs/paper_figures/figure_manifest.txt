@@ -1,0 +1,6 @@
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_dcr_validation.pdf
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_dcr_validation.png
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_dcr_error_band_single.pdf
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_dcr_error_band_single.png
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_sop_validation.pdf
+/home/chendaren/data/Paper4-remote/docs/paper_figures/fig_ieee_sop_validation.png

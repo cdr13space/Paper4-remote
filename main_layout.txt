@@ -1,0 +1,495 @@
+         Error Propagation Mechanism for Online Ohmic Resistance
+                            Estimation in Large-Capacity Batteries
+                                                     Anonymous Authors
+                                         Manuscript prepared for conference review
+
+
+   Abstract—Large-capacity batteries operate with milliohm-        computationally light [1]–[3]. For online ECM identifica-
+level ohmic resistance and high absolute current, making online    tion, FF-RLS is widely used because it is recursive, inex-
+resistance estimation sensitive to weak excitation and sensor      pensive, and easy to deploy. However, the instantaneous-
+noise. Plain forgetting-factor recursive least squares (FF-RLS)
+is attractive for embedded identification, but its instanta-       current coeﬀicient used to infer Ro is not isolated automat-
+neous ohmic-resistance coeﬀicient can mix open-circuit-voltage     ically. OCV variation can be absorbed by the regression
+(OCV) drift, finite-pulse direct-current resistance (DCR) ef-      residual, current measurement noise produces an EIV
+fects, errors-in-variables (EIV) bias, and stochastic covariance   effect, and finite-pulse DCR data contain RC and OCV-
+into one point estimate. This paper studies the coeﬀicient-        drift components that do not equal instantaneous ECM
+level error propagation mechanism of online ohmic-resistance
+estimation. The analysis first separates the instantaneous         resistance. These effects are especially visible in large-
+equivalent-circuit-model resistance Ro from finite-pulse DCR,      capacity cells, where small voltage perturbations can
+then traces how omitted OCV dynamics, voltage/current EIV,         correspond to appreciable milliohm-level resistance errors.
+and RLS covariance propagate into the Ro coeﬀicient and its           This motivates an error-propagation view that can
+confidence interval. The resulting mechanism yields a first-
+order Frisch–Waugh–Lovell bias correction, an EIV condi-
+                                                                   answer two questions online: what is the corrected Ro
+tioning monitor, a covariance-calibrated confidence interval,      estimate? and when should this estimate be trusted?
+and a persistent-excitation-aware validity gate. Validation on     The second question is central in weak-excitation periods.
+calibrated 150-Ah dynamic and low-excitation profiles shows        Long rest segments or nearly constant current can make
+that the proposed method reduces low-excitation dual-noise Ro      the RLS covariance appear numerically active while the
+MAE from 0.35 to 0.05 mΩ, raises interval coverage to 100% in
+fail-safe cases, and preserves about 97% coverage on dynamic
+                                                                   instantaneous-current direction is not suﬀiciently informa-
+profiles.                                                          tive. In that case, updating aggressively is less valuable
+   Index Terms—Large-capacity batteries, ohmic resistance,         than freezing the estimate and widening the interval.
+error propagation, recursive least squares, errors in variables,
+persistent excitation, confidence interval.
+                                                                   B. Literature Review
+                       I. Introduction                                Battery state and parameter estimation has been stud-
+  Large-capacity lithium-ion cells and modules are in-             ied through Kalman filters, adaptive observers, particle
+creasingly used in grid storage, industrial electrification,       filters, and recursive identification methods [4]–[8]. RLS
+and high-power energy systems. In these applications, the          variants, including variable-forgetting-factor, multiple-
+online ohmic resistance is a safety- and health-relevant           forgetting-factor, adaptive-forgetting-factor, total-least-
+quantity because it links current to terminal-voltage drop,        squares, and identification-filter hybrids, improve tracking
+heat generation, aging progression, and available power            under changing operating conditions [9]–[14]. These meth-
+margin. The estimation problem is diﬀicult precisely in            ods usually emphasize lower mean identification error or
+the operating region where the estimate matters most: the          better adaptability. Fewer works ask whether the online
+true resistance is often at the milliohm level, the absolute       coeﬀicient is valid under the current excitation, whether
+current is large, and the measured voltage contains ohmic          current and voltage noises should be separated in the
+drop, RC polarization, OCV drift, hysteresis, and sensor           uncertainty model, or whether a pulse-DCR reference
+noise. Consequently, an estimator that reports only a point        is physically compatible with the instantaneous ECM
+value can appear accurate on average while still being             parameter being estimated.
+unreliable during weak-excitation or noisy intervals. The             Uncertainty-aware battery management is gaining at-
+central question is therefore not only how to estimate             tention through probabilistic SOC/SOH estimation, en-
+Ro , but also how different error sources propagate into           semble confidence bounds, and systematic filter tuning
+the online resistance coeﬀicient and when that coeﬀicient          [16], [17]. For embedded resistance estimation, however, a
+should be rejected.                                                compact coeﬀicient-level propagation model is still useful:
+                                                                   it should remain compatible with FF-RLS while exposing
+A. Research Background and Motivation                              how each source of bias or variance enters the estimated
+  Equivalent circuit models (ECMs) remain popular in               Ro channel and under which conditions updates should be
+battery management because they are interpretable and              rejected.
+C. Limitations of Existing Studies                              period, and Cn is the nominal capacity in ampere-seconds.
+   Three gaps motivate this paper. First, omitted OCV           The hysteretic OCV branch evolves according to
+drift, sensor-induced EIV bias, and stochastic RLS co-              
+variance are often bundled into a single residual, making           OCVh (k) = βk OCVh (k − 1) + OCVm (zk )
+                                                                    
+it diﬀicult to distinguish correctable bias from unavoidable                       − βk OCVm (zk−1 )                (1-a)
+                                                                    
+                                                                    
+uncertainty. Second, pulse-test DCR is frequently used as                    βk = 1 − δ|zk − zk−1 |                 (1-b)
+a resistance reference without removing finite-horizon RC
+                                                                Here, δ > 0 controls the hysteresis relaxation rate,
+and OCV-drift offsets. Third, online confidence indicators
+                                                                and OCVm denotes the direction-dependent major OCV
+are often reported without a validity gate that explicitly
+                                                                branch. In implementation, βk is clipped to [0, 1]; equiva-
+handles weak excitation and ill-conditioned EIV correc-
+                                                                lently, the unclipped expression requires δ|zk − zk−1 | ≤ 1.
+tion.
+                                                                Under zero-order-hold (ZOH) discretization, the electrical
+D. Contributions and Paper Organization                         states satisfy
+                                                                  {
+  Motivated by these gaps, this paper focuses on the error          Ui (k) = αi Ui (k − 1) + (1 − αi )Ri I(k − 1), i = 1, 2
+propagation mechanism of the online Ro coeﬀicient and                V (k) = OCVh (k) − U1 (k) − U2 (k) − Ro I(k)
+makes three contributions.                                                                                             (2-a)
+  1) A DCR-to-Ro calibration relation is derived to                                                                    (2-b)
+      remove finite-pulse RC and OCV-drift offsets from
+                                                                where αi = e−Ts /(Ri Ci ) . Eliminating U1 and U2 yields the
+      the validation reference.
+                                                                OCV-aware autoregressive-with-exogenous-input (ARX)
+  2) The FF-RLS Ro coeﬀicient error is propagated
+                                                                form
+      through FWL omitted-OCV bias, voltage/current
+      EIV bias, and covariance-driven uncertainty, pro-            Vk = θ1 Vk−1 + θ2 Vk−2 + OCVh,k − θ1 OCVh,k−1
+                                                                                                                          (3)
+      ducing an explicit corrected estimate and confidence                − θ2 OCVh,k−2 + θ3 Ik + θ4 Ik−1 + θ5 Ik−2
+      interval.
+                                                                with θ1 = α1 + α2 , θ2 = −α1 α2 , and θ3 = −Ro . Hence,
+  3) The propagation result is converted into a PE-
+                                                                when the OCV term is explicitly represented, Ro is directly
+      and EIV-aware validity gate that freezes unreli-
+                                                                identifiable from the instantaneous-current coeﬀicient θ3 .
+      able updates and carries a prior-informed interval
+      through weak-excitation periods. Calibrated 150-Ah           This instantaneous ECM parameter differs from a finite-
+      dynamic-profile experiments and ablations verify the      pulse DCR value. For a relaxed cell subjected to a
+      resulting behavior.                                       constant-current step of duration τp , the pulse resistance
+                                                                inferred from the terminal-voltage change is approximately
+The remainder of this paper is organized as follows.                                      (                 )
+Section II develops the error propagation mechanism.               RpDCR (τp ) = Ro + R1 1 − e−τp /(R1 C1 )
+Section III turns the mechanism into an online implemen-                               (                 )              (4)
+tation. Section IV reports validation and ablation results.                       + R2 1 − e−τp /(R2 C2 ) + s ητp /Cn
+Section V concludes the paper.
+                                                                up to hysteresis and nonzero-initial-polarization correc-
+       II. Error Propagation Mechanism of Online                tions. The final term captures the OCV drift accumulated
+              Ohmic-Resistance Estimation                       during the pulse under the present sign convention. Con-
+                                                                sequently, a pulse-test table can serve as an Ro reference
+   This section follows the path by which resistance error
+                                                                only after subtracting the RC and OCV-drift offsets:
+enters the online coeﬀicient. First, the target resistance is
+defined by separating instantaneous ECM Ro from finite-                                              ∑
+                                                                                                     2
+pulse DCR. Second, the bias caused by omitting OCV               R̄o (z, d) = R̄pDCR (z, d; τp ) −         Ri (z, d)
+dynamics is propagated into the instantaneous-current                          (                     i=1
+                                                                                                           )
+coeﬀicient using FWL residualization. Third, voltage and                     × 1 − e−τp /[Ri (z,d)Ci (z,d)] − s(z, d)ητp /Cn
+current sensor noises are propagated through the EIV                                                                       (5)
+fixed point and the RLS covariance to obtain a corrected        In the calibrated profiles used in Section IV, the median
+estimate, confidence interval, and validity condition. This     RC-only offset for a 10-s pulse is approximately 0.17 mΩ.
+order is important: a reference mismatch biases the target      All error statistics are therefore evaluated against the
+itself, while omitted OCV, EIV, and covariance uncer-           calibrated Ro reference rather than raw pulse DCR.
+tainty bias or widen the online Ro coeﬀicient.
+                                                                B. Structural Bias From Omitting OCV
+A. ECM Baseline and Pulse-DCR-Calibrated Reference
+                                                                  Embedded implementations frequently adopt the six-
+  The analysis uses a second-order ECM with a hysteretic        parameter regression
+OCV source. Let zk = zk−1 − γIk , where γ = ηTs /Cn ,
+η denotes the Coulombic eﬀiciency, Ts is the sampling            Vk = a1 Vk−1 +a2 Vk−2 +c+b0 Ik +b1 Ik−1 +b2 Ik−2 +e′k (6)
+in which Ro is approximated by −b0 . The corresponding         C. EIV Bias, Covariance Propagation, and Validity
+omitted OCV contribution is                                      Let Ṽk = Vk + vU (k) and I˜k = Ik + vI (k), where vU
+       rk = OCVh,k − a1 OCVh,k−1 − a2 OCVh,k−2          (7)    and vI are mutually independent zero-mean white noises
+                                                                                2
+                                                               with variances σU  and σI2 , respectively. For the measured
+For suﬀiciently small SOC steps, a first-order expansion
+                                                               regressor vector
+around the local OCV slope s = dOCV/dz yields                         [                                           ]T
+        rk ≈ d OCVh,k−3 − γsIk − (1 − a1 )γsIk−1                φ̃k = Ṽk−1 Ṽk−2 1 I˜k I˜k−1 I˜k−2 = φk + nφ,k
+                                                        (8)                                                             (13)
+             − dγsIk−2     d = 1 − a1 − a2
+                                                               the noise covariance and the population regressor covari-
+This local expansion is not employed as a global OCV           ance are defined as
+surrogate. It is retained only when the SOC increment                   {
+                                                                                       2     2
+within the identification window is suﬀiciently small that                Σnφ = diag(σU   , σU , 0, σI2 , σI2 , σI2 ) (14-a)
+the curvature residual remains below the voltage-noise                     Σφφ = Eλ [φφT ]                                    (14-b)
+scale. Near the SOC endpoints, where |d2 OCV/dz 2 | be-
+                                                               The FF-RLS fixed point then satisfies
+comes large, the correction is clipped to a calibrated local                                     (         )
+bound, and the validity gate is permitted to freeze the         (Σφφ +Σnφ )w⋆ = Σφφ w̃    w⋆ ≈ I − Σ−1
+                                                                                                     φφ Σnφ w̃ (15)
+Ro update. Hence, the first-order term acts as a mid-
+SOC debiasing rule rather than as a claim of endpoint          For FF-RLS, Pk−1 ≈ (1 − λ)−1 Σφφ within a locally
+validity. Since Ik−1 and Ik−2 already appear as regressors     stationary window. Hence, Σ−1φφ is approximated online by
+
+in (6), their coeﬀicients in (8) cannot be reassigned to b0    (1 − λ)Pk , rather than by Pk alone. The EIV-conditioning
+through a marginal-autocorrelation argument. The correct       indicator is monitored online via
+population coeﬀicient is instead obtained via the Frisch–                           gk = (1 − λ)∥Pk Σnφ ∥2                      (16)
+Waugh–Lovell (FWL) residualization. Define
+                                                               The first-order EIV correction is applied only when gk ≤
+            x−,k = [Vk−1 , Vk−2 , 1, Ik−1 , Ik−2 ]T            gmax and the noise-corrected regressor covariance remains
+                                                        (9)
+              I˘k = Ik − Πx Ik
+                             −
+                                                               well-conditioned. When this condition is violated, the EIV
+where Πx− denotes the exponentially weighted linear            correction is disabled and the Ro smoother is frozen; a
+projection onto the remaining regressors. The omitted-         production implementation should then switch to a total-
+variable contribution to b0 , denoted by ∆ocv , then takes     least-squares or instrumental-variable update, rather than
+the form                                                       relying on (15) [13]–[15]. The EIV contribution to the Ik
+                                   Eλ [I˘k rk ]                coeﬀicient, denoted by ∆ˆ eiv , is given by
+                ∆ocv := b̃0 − b0 =                    (10)
+                                    Eλ [I˘2 ]
+                                           k
+                                                                                 ˆ eiv = −(1 − λ)eT
+                                                                                 ∆                4 Pk Σnφ ŵk                  (17)
+Its online estimate is denoted by ∆   ˆ ocv in the remainder   where all quantities are evaluated at sample k, and e4
+of the paper. Substituting (8) yields the coeﬀicient-level     selects the b0 entry of ŵk = [â1 , â2 , ĉ, b̂0 , b̂1 , b̂2 ]T . The
+FWL correction adopted below:                                  matrix form also makes explicit the separate contributions
+                              Eλ [I˘k OCVh,k−3 ]               of the voltage and current noises:
+              ∆ocv ≈ −γs + d                            (11)                      {
+                                     Eλ [I˘k2 ]                                     ˆ eiv = ∆
+                                                                                    ∆       ˆU + ∆ ˆI                           (18-a)
+since the residual I˘k is, by construction, orthogonal to                           Σnφ = ΣU + ΣI                               (18-b)
+Ik−1 , Ik−2 , the intercept, and the voltage-lag columns.                                     2    2
+When the slow OCV memory term is absorbed either               where ΣU          = diag(σU      , σU , 0, 0, 0, 0) and ΣI   =
+                                                                              2    2    2
+by the local intercept or by a suﬀiciently slow trend          diag(0, 0, 0, σI , σI , σI ). Voltage noise enters primarily
+model, (11) reduces to ∆ocv ≈ −γs. For comparison,             through the measured output and the lagged-voltage
+scalar current-only approximations replace the multivari-      regressors, inflating the innovation variance and widening
+able residualization with raw current autocorrelations,        the confidence band. Current noise instead acts directly on
+leading to                                                     the instantaneous and lagged current columns—including
+                                                               the Ik column whose coeﬀicient is −Ro —and can therefore
+            ∆marg ≈ −γs [1 + (1 − a1 )ρ1 + dρ2 ]               attenuate the ohmic coeﬀicient whenever the current
+                     Cov(Ik , Ik−ℓ )                (12)       excitation is weak or poorly conditioned. Combining the
+                ρℓ =
+                       Var(Ik )                                FWL structural term with the EIV term yields the first-
+where ∆marg is retained solely as a marginal-projection        order online correction
+                                                                                            (                        )
+diagnostic. It coincides with the multivariable ARX-                              cor
+                                                                               R̂o,k   = − b̂0,k − ∆ ˆ ocv − ∆ ˆ eiv      (19)
+coeﬀicient bias only when the lagged-current columns are
+absent, or when the implementation deliberately employs        Here, the superscript cor denotes the corrected estimate
+a scalar moving-average correction. The online debiasing       after first-order structural and EIV debiasing. In practice,
+rule therefore employs the FWL form in (11).                   ˆ ocv is computed via an exponentially weighted auxiliary
+                                                               ∆
+regression that uses the residualized current I˘k from (9);                 The small process term qR accounts for residual serial
+when the auxiliary window is not persistently excited, the                  correlation, slow resistance drift, and the lag introduced
+estimate is clipped to the local approximation −γŝk .                      by smoothing. The smoothed estimate R̄o,k together with
+  The same covariance recursion also yields an explicit                     the interval R̄o,k ± 1.96σ̄R,k is the final online resistance
+confidence measure. With the effective innovation variance                  output.
+ σε2′ ≈ σe2 +Var(rk )+σU
+                       2
+                         (1+ â21 + â22 )+σI2 (b̂20 + b̂21 + b̂22 ) (20)         III. Mechanism-Guided Online Implementation
+Equation (20) assumes zero-mean white voltage and cur-                         The implementation below is the operational form of
+rent sensor noises that are mutually independent and un-                    the preceding propagation analysis. Each online check
+correlated with the OCV-omission residual rk , so that all                  corresponds to a term in Section II: the DCR-derived
+cross-covariance terms vanish. When colored or operating-                   prior constrains the target range, the FWL and EIV terms
+point-correlated sensor noise is present, the corresponding                 correct the coeﬀicient, the covariance recursion sets the
+cross-terms should be added explicitly or absorbed via the                  interval, and the PE/EIV gate decides whether the current
+empirical CI calibration. The ohmic-resistance standard                     sample is informative enough to update Ro .
+error then follows as                                                          Repeated pulse experiments are first converted from
+                                                                            finite-pulse DCR to Ro via (5), and subsequently aggre-
+              2
+             σR,k = σε2′ P4,4,k          cor
+                                       R̂o,k ± 1.96 σR,k           (21)
+                                                                            gated into a direction-dependent table:
+Here, Pk denotes the RLS covariance matrix, and (21)                                       {
+characterizes the instantaneous corrected estimate prior to                                  R̄o (z, d) = mean{Ro,i }B(z,d)    (26-a)
+smoothing. The stability argument is standard yet essen-                                     σR (z, d) = std{Ro,i }B(z,d)      (26-b)
+tial: the information form Pk−1 = λPk−1
+                                      −1
+                                          + φk φTk preserves                The implementation employs SOC bins of width 0.01,
+the positive definiteness of Pk under positive initialization.
+                                                                            explicit charge/discharge direction labels, a physical lower
+Mean convergence further requires persistent excitation
+                                                                            floor of 10−5 Ω, and an upper screening bound of 2 ×
+(PE). More precisely, there must exist constants α > 0
+                                                                            10−2 Ω. For online updates, a tighter DCR-prior window
+and β < ∞, together with a finite window length T , such
+                                                                            of [0.3, 1.5] mΩ is adopted in the reported large-capacity-
+that
+                      ∑
+                      k+T                                                   cell validation profiles; samples falling outside this window
+                αI ⪯      φj φTj ⪯ βI     ∀k              (22)              are rejected as invalid resistance updates. Bins containing
+                         j=k                                                too few samples inherit the nearest direction-consistent
+Long rest or low-current periods violate (22); in such                      neighbor and are flagged as low-confidence. The mean
+periods, Pk inflates because of forgetting while no new                     value initializes or constrains the local ohmic resistance,
+current information enters the b0 direction—a classical                     whereas σR shapes the accepted interval width. The
+covariance wind-up. The validity gate is therefore PE-                      dispersion σR can also scale the voltage-noise variance
+aware. Let ψ k = [Ṽk−1 , Ṽk−2 , I˜k , I˜k−1 , I˜k−2 ]T exclude the        used by a downstream observer according to
+                                                                                                        (                  )
+intercept, and define                                                                      Rv,k = Rv,0 1 + κ σR (zk , dk )            (27)
+                         (                     )
+                    −1/2                            −1/2
+            Ck = Dk         Σ̂ψψ,k − Σnψ Dk                     (23)        where Rv,0 denotes the nominal voltage-noise variance,
+                                                                            and κ is a dimensional gain that maps resistance-
+as the noise-corrected, standardized regressor covariance,
+                                                                            table dispersion onto voltage-measurement variance. Low-
+where Dk is the diagonal of Σ̂ψψ,k − Σnψ . The update
+                                                                            confidence Ro regions are therefore represented as wider
+is frozen whenever λmin (Ck ) < λPE , the noise-corrected
+                                                                            online resistance intervals and can be down-weighted in
+rolling current standard deviation falls below IPE , gk >
+                                                                            downstream filtering. All reported runs use λ = 0.999,
+gmax , or the confidence interval violates the DCR-prior
+                                                                            αR = 0.005, zα = 1.96, λPE = 10−4 , IPE = 3 A, gmax =
+update bounds. This rule provides a practical covariance-
+                                                                            10−2 , and a DCR-prior update window of [0.3, 1.5] mΩ.
+wind-up guard rather than a formal convergence guarantee
+                                                                               The online procedure follows Fig. 1. The RLS update
+under vanishing excitation. Finally, because the instanta-
+                                                                            itself is intentionally lightweight, while the acceptance
+neous RLS estimate may still exhibit jitter on engineering
+                                                                            rule is conservative. An update is used only when the
+data, the debiased estimate is passed through a causal,
+                                                                            noise-corrected current variation is large enough, the
+validity-gated exponential smoother:
+                                                                            standardized regressor covariance is suﬀiciently positive,
+                            cor
+               R̄o,k = αR R̂o,k + (1 − αR )R̄o,k−1                 (24)     the EIV gain monitor is below threshold, and the corrected
+in which the update is skipped whenever the estimate                        estimate with its interval remains inside the DCR-prior
+or its confidence interval violates the physical validity                   bounds.
+bounds. The confidence interval is propagated through                                       IV. Calibrated Validation
+the same smoother, rather than inherited directly from
+                                                                              The validation is organized to test the propagation chain
+the unsmoothed RLS estimate:
+                                                                            rather than to present an exhaustive benchmark. The
+             2
+           σ̄R,k      σR,k + (1 − αR )2 σ̄R,k−1
+                    2 2
+                 = αR                     2
+                                                + qR               (25)     calibrated reference tests the DCR-to-Ro step, dynamic
+                 Measured                  FF-RLS                    Bias                         PE/EIV             Calibrated
+                   V, I                    ARX fit                separation                   validity gate        Ro + 95% CI
+
+
+
+
+                             OCV omission | voltage/current EIV | stochastic covariance
+                                                              Pulse-DCR to Ro calibration prior constrains the accepted interval.
+
+             The online update is used only when excitation and conditioning tests are valid.
+
+
+
+Fig. 1. Error-propagation-guided online Ro estimation pipeline. The output is an accepted resistance estimate and interval, not a raw RLS
+coeﬀicient.
+
+
+  1: Initialize ŵ0 , P0 = p0 I, λ, αR , R̄o,0 , and bounds
+                                                                                                95% CI           Plain
+     [Rmin , Rmax ].                                                                 5          Ref.             Prop.
+  2: for each sample k do
+  3:   Build φ̃k and update FF-RLS for ŵk , Pk .
+                   ˆ ocv using (10) and ∆ˆ eiv using (17).                           4
+  4:   Estimate ∆
+                cor
+  5:   Form R̂o,k    and its standard error from (19)–(21).
+                                                                           Ro (mΩ)
+  6:   Compute λmin (Ck ) from (23) and gk from (16).                                3
+  7:   if λmin (Ck ) < λPE , gk > gmax , current excitation
+       is too small, or the CI violates the DCR-prior                                2
+       update bounds then
+  8:      Freeze R̄o,k ← R̄o,k−1 and propagate the resis-                            1
+          tance interval without accepting a new sample.
+  9:   else                                                                          0
+ 10:      Update R̄o,k with (24) and refresh the CI using
+                                                                                         100        80         60     40          20      0
+          (25).
+                                                                                                                SOC (%)
+ 11:   end if
+ 12:   Store the accepted Ro estimate and confidence in-                                  Fig. 3. Ro estimation in the dynamic profile.
+       terval for downstream battery-management mod-
+       ules.
+ 13: end for                                                             is additionally scaled to 0.25, 0.60, 1.00, and 1.50 times
+  Fig. 2. Mechanism-guided validity-gated online Ro estimation.          the high-noise setting over five random seeds.
+                                                                            A plain FF-RLS baseline provides a controlled reference
+                                                                         that isolates the effects of bias correction, validity gating,
+noise cases test EIV and covariance propagation, and low-                and uncertainty propagation. The plain FF-RLS baseline
+excitation profiles test whether the PE-aware gate rejects               shares the same ECM structure, OCV-hysteresis data,
+uninformative coeﬀicient updates.                                        dynamic profile, and sampling period as the proposed
+                                                                         method. However, it operates without the FWL omitted-
+A. Validation Design and Baseline                                        OCV correction, EIV correction, PE-aware freeze, Ro con-
+  The validation uses calibrated, large-capacity dynamic                 fidence interval, or validity-gated smoothing. The retained
+profiles. Two profiles are considered: a UDDS-derived 150-               metrics in Tables I–II are the Ro MAE, Ro RMSE, stable-
+Ah dynamic profile representing normal excitation, and a                 update ratio, Ro 95% coverage, and median Ro CI width.
+low-excitation profile featuring long rest periods or small-             For methods that do not provide an interval, coverage and
+current segments that stress the PE-aware gate. Four noise               CI width are marked as “–”.
+cases are examined: Clean; U-high, with 10-mV voltage                       Table I shows that the proposed method behaves sim-
+noise; I-high, with current noise set to 0.5% of the full-               ilarly to plain FF-RLS under normally excited dynamic
+scale current; and Dual-noise, which combines the previous               profiles while adding an explicit uncertainty statement.
+two. The current-noise level is specified as a full-scale                In the UDDS dual-noise case, MAE decreases from 0.06
+percentage, since fixed mA-level perturbations are too                   to 0.05 mΩ and the 95% interval covers 97.54% of the
+small to expose EIV effects in large-capacity storage cells.             calibrated reference. The improvement in mean error is
+For the noise-sensitivity visualization, the dual-noise level            modest because the baseline is already well excited, but
+                                                                                             TABLE I
+                                                                         Resistance-Side Validation Against Plain FF-RLS
+
+                                                      Profile          Case      Method      Ro MAE Ro RMSE Stable Ro cov. CI width
+                                                                                              (mΩ)    (mΩ)   (%)     (%)    (mΩ)
+                                                      UDDS           Clean      Plain FF-RLS   0.11    0.13    –      –        –
+                                                      UDDS           Clean      Proposed       0.10    0.12 100.00 96.91     0.31
+                                                      UDDS           U-high     Plain FF-RLS   0.11    0.13    –      –        –
+                                                      UDDS           U-high     Proposed       0.10    0.12 94.52   97.00    0.31
+                                                      UDDS           Dual-noise Plain FF-RLS   0.06    0.08    –      –        –
+                                                      UDDS           Dual-noise Proposed       0.05    0.07 95.21   97.54    0.31
+                                                      Low-excitation I-high     Plain FF-RLS   0.45    0.46    –      –        –
+                                                      Low-excitation I-high     Proposed       0.04    0.05  0.00  100.00    0.78
+                                                      Low-excitation Dual-noise Plain FF-RLS   0.35    0.37    –      –        –
+                                                      Low-excitation Dual-noise Proposed       0.05    0.07  0.14  100.00    0.78
+
+
+                                                                       Low                                                      Medium
+                                                                2.5 mV, 0.125% FS                                          6.0 mV, 0.300% FS
+
+
+
+
+     Noise-induced Ro error (mΩ)
+                                    0.00
+
+
+                                   −0.05
+
+
+                                   −0.10
+                                                                                          P10-P90 band
+                                                                                          Median
+                                   −0.15    P90-P10=0.009 mΩ                              Ref.             P90-P10=0.019 mΩ
+
+                                                                       High                                                     1.5x High
+                                                                10.0 mV, 0.500% FS                                         15.0 mV, 0.750% FS
+
+
+
+
+     Noise-induced Ro error (mΩ)
+                                    0.00
+
+
+                                   −0.05
+
+
+                                   −0.10
+
+
+                                   −0.15    P90-P10=0.029 mΩ                                               P90-P10=0.038 mΩ
+
+                                           90    80       70      60      50     40    30       20       90    80     70     60      50     40   30   20
+                                                                       SOC (%)                                                    SOC (%)
+
+Fig. 4. Monte Carlo noise-level sensitivity of Ro estimation in the central dynamic-profile SOC window. Bands show the 10th–90th percentile
+over five noise seeds after subtracting the noise-free Ref. run.
+
+
+
+                                                     TABLE II                                        near zero by design: the estimator is not claiming new
+                                                Light Ablation Study                                 information when the noise-corrected PE tests indicate
+                     Method        Corr. PE Ro CI Ro MAE Stable Ro cov.                              insuﬀicient current excitation. Fig. 4 further isolates the
+                                         gate      (mΩ)   (%)    (%)                                 effect of noise intensity in the central dynamic-profile SOC
+                     Plain FF-RLS No No No          0.35   –       –
+                     PE gate only   No Yes No       0.05  0.14     –
+                                                                                                     window. As the simultaneous voltage and current noise is
+                     w/o correction No Yes Yes      0.05  0.14 100.00                                increased from the low setting to the 1.5× high setting,
+                     w/o PE gate    Yes No Yes      0.17  2.57 37.70
+                     Full proposed Yes Yes Yes      0.05  0.14 100.00
+                                                                                                     the empirical error band widens relative to the noise-free
+                                                                                                     Ref. run.
+
+
+the proposed method adds a calibrated confidence band
+and rejects poorly conditioned samples.                                                                 The ablation in Table II confirms that the PE gate
+  The low-excitation cases expose the value of validity gat-                                         is the critical component in the weak-excitation dual-
+ing. For I-high and dual-noise low-excitation profiles, plain                                        noise case. Removing the gate lets noisy regressors pass
+FF-RLS reaches 0.45 and 0.35 mΩ MAE, respectively.                                                   as valid excitation, raising MAE to 0.17 mΩ and reducing
+The proposed method reduces these errors to 0.04 and                                                 interval coverage to 37.70%. Correction without the gate
+0.05 mΩ by freezing invalid updates and carrying forward                                             is therefore insuﬀicient; the estimator must also decide
+the prior-informed smoother. The stable-update ratio is                                              whether the corrected coeﬀicient is currently identifiable.
+B. Validation Scope                                                       [4] F. Sun, X. Hu, Y. Zou, and S. Li, “Adaptive unscented Kalman
+                                                                              filtering for state of charge estimation of a lithium-ion battery
+   The validation concentrates on representative calibrated                   for electric vehicles,” Energy, vol. 36, no. 5, pp. 3531–3540, 2011.
+profiles rather than exhaustive aging, temperature, chem-                 [5] Z. He, M. Gao, C. Wang, L. Wang, and Y. Liu, “Adaptive state
+istry, or pack-level campaigns. This scope is deliberate                      of charge estimation for Li-ion batteries based on an unscented
+                                                                              Kalman filter with an enhanced battery model,” Energies, vol. 6,
+for a conference paper: the goal is to verify the estimation                  no. 8, pp. 4134–4151, 2013.
+mechanism and the acceptance logic under controlled noise                 [6] B. Xia, H. Wang, Y. Tian, M. Wang, W. Sun, and Z. Xu, “State
+and excitation conditions. The low-excitation voltage-only                    of charge estimation of lithium-ion batteries using an adaptive
+                                                                              cubature Kalman filter,” Energies, vol. 8, no. 6, pp. 5916–5936,
+high-noise condition remains challenging because voltage                      2015.
+noise inflates the residual while current excitation still                [7] Z. Wei, J. Zhao, C. Zou, T. M. Lim, and K. J. Tseng, “Com-
+carries little information. Such cases should be handled                      parative study of methods for integrated model identification
+                                                                              and state of charge estimation of lithium-ion battery,” J. Power
+by wider empirical calibration or by switching to TLS/IV                      Sources, vol. 402, pp. 189–197, 2018.
+updates, which is left for extended work.                                 [8] L. Zhou, X. Lai, B. Li, Y. Yao, M. Yuan, J. Weng, and Y. Zheng,
+                                                                              “State estimation models of lithium-ion batteries for battery
+              V. Conclusion and Future Work                                   management system: Status, challenges, and future trends,”
+                                                                              Batteries, vol. 9, no. 2, Art. 131, 2023.
+   This paper presented an error propagation mechanism                    [9] Z. Lao, B. Xia, W. Wang, W. Sun, Y. Lai, and M. Wang,
+for online ohmic-resistance estimation in large-capacity                      “A novel method for lithium-ion battery online parameter
+batteries. The mechanism separates instantaneous ECM                          identification based on variable forgetting factor recursive least
+                                                                              squares,” Energies, vol. 11, no. 6, Art. 1358, 2018.
+Ro from finite-pulse DCR, traces omitted-OCV, EIV, and                   [10] V.-H. Duong, H. A. Bastawrous, K. Lim, K. W. See, P. Zhang,
+covariance components into the online coeﬀicient, and                         and S. X. Dou, “Online state of charge and model parameters
+                                                                              estimation of the LiFePO4 battery in electric vehicles using
+accepts updates only when PE and EIV conditioning tests                       multiple adaptive forgetting factors recursive least-squares,” J.
+indicate that the coeﬀicient is identifiable. On calibrated                   Power Sources, vol. 296, pp. 215–224, 2015.
+150-Ah validation profiles, the proposed method preserves                [11] B. Xia, R. Huang, Z. Lao, R. Zhang, Y. Lai, W. Zheng, H. Wang,
+                                                                              W. Wang, and M. Wang, “Online parameter identification of
+calibrated coverage in dynamic conditions and prevents                        lithium-ion batteries using a novel multiple forgetting factor
+false low-excitation updates that degrade plain FF-RLS.                       recursive least square algorithm,” Energies, vol. 11, no. 11,
+   Future work will extend the validation to temperature-                     Art. 3180, 2018.
+                                                                         [12] X. Sun, J. Ji, B. Ren, C. Xie, and D. Yan, “Adaptive forgetting
+and aging-varying datasets, pack-level aggregation, and                       factor recursive least square algorithm for online identification
+broader baselines such as VFF-RLS, TLS/IV-RLS, EKF,                           of equivalent circuit model parameters of a lithium-ion battery,”
+and UKF.                                                                      Energies, vol. 12, no. 12, Art. 2242, 2019.
+                                                                         [13] T. Soderstrom and P. Stoica, System Identification. Prentice
+                            References                                        Hall, 1989.
+                                                                         [14] S. Van Huffel and J. Vandewalle, The Total Least Squares
+ [1] G. L. Plett, Battery Management Systems, Volume I, Artech                Problem: Computational Aspects and Analysis. SIAM, 1991.
+     House, 2015.                                                        [15] L. Ljung, System Identification: Theory for the User, 2nd ed.
+ [2] X. Hu, S. Li, and H. Peng, “A comparative study of equivalent            Prentice Hall, 1999.
+     circuit models for Li-ion batteries,” Journal of Power Sources,     [16] R. Wang, C. Song, S. Chen, and J. Zhao, “State of health confi-
+     vol. 198, pp. 359–367, 2012.                                             dence estimation for lithium-ion battery based on probabilistic
+ [3] S. Nejad, D. T. Gladwin, and D. A. Stone, “A systematic                  ensemble learning,” Trans. Inst. Meas. Control, vol. 46, no. 5,
+     review of lumped-parameter equivalent circuit models for real-           pp. 871–885, 2024.
+     time estimation of lithium-ion battery states,” J. Power Sources,   [17] J. Knox, M. Blyth, and A. Hales, “Advancing state estimation
+     vol. 316, pp. 183–196, 2016.                                             for lithium-ion batteries with hysteresis through systematic
+                                                                              extended Kalman filter tuning,” Sci. Rep., vol. 14, Art. 12472,
+                                                                              2024.
+

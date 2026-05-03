@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.9, pytest-8.4.2, pluggy-1.5.0
+rootdir: /home/chendaren/data/Paper4-remote
+plugins: anyio-4.10.0
+collected 6 items
+
+ECM_SOP_Unified/tests/test_ecm_model.py ..                               [ 33%]
+ECM_SOP_Unified/tests/test_estimation.py .                               [ 50%]
+ECM_SOP_Unified/tests/test_identification.py .                           [ 66%]
+ECM_SOP_Unified/tests/test_sop.py ..                                     [100%]
+
+============================== 6 passed in 0.71s ===============================

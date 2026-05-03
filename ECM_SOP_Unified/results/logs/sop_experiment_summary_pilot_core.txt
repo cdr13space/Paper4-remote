@@ -1,0 +1,17 @@
+experiment_tag=pilot_core
+cycles=['UDDS', 'HWFET', 'US06']
+temp_tags=['nominal']
+initial_socs=[0.2, 0.8]
+horizons_s=[10.0]
+sample_stride=600
+max_samples_per_case=25
+cases_completed=6
+points_evaluated=134
+overall_runtime_s=36.020
+point_path=/home/chendaren/data/Paper4-remote/ECM_SOP_Unified/results/experiments/sop_experiment_points_pilot_core.csv
+case_path=/home/chendaren/data/Paper4-remote/ECM_SOP_Unified/results/experiments/sop_experiment_cases_pilot_core.csv
+mean_runtime_speedup=29.7044
+mean_discharge_mae_a=25.714003
+mean_charge_mae_a=0.000000
+mean_discharge_iterations=1.056078
+mean_charge_iterations=0.000000

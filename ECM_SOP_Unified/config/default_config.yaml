@@ -1,0 +1,106 @@
+paths:
+  project_root: .
+  repo_root: ..
+  dcr_sample_file: ../DCR代码/1_数据预处理/1c50/1C-dcr.csv
+  dynamic_profile_file: ../Simulation/hppc_udds_inputs/datasets/UDDS_c_rate_mapped_simulation_dataset.csv
+  drive_cycle_file: ../SOP_estimation_demo/input/UDDS.csv
+  ocv_table_file: ../Simulation/data/OCV_Loop_Redo.xlsx
+  ocv_charge_sheet: 0-100
+  ocv_discharge_sheet: 100-0
+  processed_dir: data/processed
+  params_dir: data/params
+  results_dir: results
+  dcr_summary_file: data/params/dcr_r0_summary.csv
+  dcr_samples_file: data/params/static_dcr_all_samples.csv
+  teacher_profile_dir: ../SOP_estimation_demo/data/SOP_predict_data
+  teacher_boundary_file: data/teacher_boundaries/teacher_current_limits.csv
+
+battery:
+  capacity_ah: 150.0
+  coulombic_efficiency: 1.0
+  nominal_temperature_k: 298.15
+
+preprocessing:
+  pulse_current_threshold_a: 5.0
+  pulse_min_length: 2
+  soc_round_digits: 3
+  ocv_rest_threshold_a: 0.1
+
+identification:
+  forgetting_factor: 0.999
+  initial_covariance_scale: 1.0
+  initial_theta:
+    - 0.0
+    - 0.0
+    - 4.14
+    - -0.01
+    - 0.0
+    - 0.0
+  z_score_95: 1.96
+
+ecm:
+  r0_ohm: 0.001300763813
+  r1_ohm: 0.000801593146
+  r2_ohm: 0.002228790873
+  c1_f: 21499.063360926735
+  c2_f: 176295.78743698966
+
+estimation:
+  initial_soc: 0.97
+  initial_v1: 0.0
+  initial_v2: 0.0
+  initial_covariance_diag:
+    - 1.0e-4
+    - 1.0e-3
+    - 1.0e-3
+  process_noise_diag:
+    - 1.0e-8
+    - 1.0e-5
+    - 1.0e-5
+  measurement_noise_var: 1.0e-4
+  adaptive_measurement_noise_gain: 1000.0
+  use_teacher_soc_anchor: false
+  teacher_soc_measurement_noise_var: 1.0e-6
+
+sop:
+  dt_s: 1.0
+  horizon_s: 10.0
+  voltage_min_v: 2.0
+  voltage_max_v: 3.65
+  discharge_current_limit_a: 30.0
+  charge_current_limit_a: -30.0
+  thermal_max_k: 323.15
+  thermal_ambient_k: 298.15
+
+thermal:
+  thermal_capacity_j_per_k: 350.0
+  thermal_resistance_k_per_w: 1.6
+
+dcr:
+  soc_round_digits: 2
+  temperature_round_digits: 1
+  min_r0_ohm: 1.0e-5
+  max_r0_ohm: 2.0e-2
+
+teacher:
+  enabled: false
+  soc_round_digits: 2
+  temperature_round_digits: 1
+  include_gpr_profiles: false
+
+smoothing:
+  state:
+    enabled: true
+    soc_window: 5
+    soc_alpha: 0.6
+    soc_base_max_step: 0.00015
+    soc_current_gain: 1.5
+    polarization_window: 5
+    polarization_alpha: 0.45
+    polarization_max_step_v: 0.03
+  sop:
+    enabled: true
+    window: 5
+    alpha: 0.45
+    base_max_step_a: 0.5
+    max_step_per_second_a: 0.02

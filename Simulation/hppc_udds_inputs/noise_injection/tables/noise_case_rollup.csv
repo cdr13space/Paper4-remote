@@ -1,0 +1,15 @@
+noise_case_code,noise_group,total_rows,observed_u_noise_std_mv,observed_i_noise_std_ma,voltage_outlier_count,current_outlier_count
+BIAS,bias_only,84110,2.1684043449710089e-16,8.673617379884035e-16,0,0
+DUAL_ASYM,voltage_current_asymmetric_noise,84110,5.720061368968231,12.46670496537185,0,0
+DUAL_MID,voltage_current_noise,84110,4.988553460894195,10.005525256967228,0,0
+I_ASYM,current_asymmetric_noise,84110,0.0,12.552589038520686,0,0
+I_HIGH,current_noise_only,84110,0.0,19.99071003489467,0,0
+I_LOW,current_noise_only,84110,0.0,0.9976316103838878,0,0
+I_MID,current_noise_only,84110,0.0,10.049933375051516,0,0
+OUTLIER,outlier_only,84110,1.3729018871738004,2.6663061788989193,254,239
+STRESS,noise_bias_outlier_stress,84110,10.375128595328611,20.756694836312718,429,410
+STRESS_ASYM,asymmetric_noise_bias_outlier_stress,84110,7.841138976507457,15.568100861845624,468,420
+U_ASYM,voltage_asymmetric_noise,84110,5.700256486870602,0.0,0,0
+U_HIGH,voltage_noise_only,84110,9.996758480484687,0.0,0,0
+U_LOW,voltage_noise_only,84110,0.9995997298223904,0.0,0,0
+U_MID,voltage_noise_only,84110,4.996627790455141,0.0,0,0
